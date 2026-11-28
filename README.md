@@ -1,13 +1,35 @@
 <h1 align="center">pypi-axi</h1>
 
 <p align="center">
-  <a href="https://www.npmjs.com/package/pypi-axi"><img alt="npm" src="https://img.shields.io/npm/v/pypi-axi?style=flat-square" /></a>
-  <a href="https://github.com/mstuart/pypi-axi/actions/workflows/ci.yml"><img alt="CI" src="https://img.shields.io/github/actions/workflow/status/mstuart/pypi-axi/ci.yml?style=flat-square&label=ci" /></a>
-  <img alt="Platform" src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue?style=flat-square" />
-  <a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/license-MIT-blue?style=flat-square" /></a>
+  <a href="https://www.npmjs.com/package/pypi-axi"
+    ><img
+      alt="npm"
+      src="https://img.shields.io/npm/v/pypi-axi?style=flat-square"
+    ></a
+  >
+  <a href="https://github.com/mstuart/pypi-axi/actions/workflows/ci.yml"
+    ><img
+      alt="CI"
+      src="https://img.shields.io/github/actions/workflow/status/mstuart/pypi-axi/ci.yml?style=flat-square&label=ci"
+    ></a
+  >
+  <img
+    alt="Platform"
+    src="https://img.shields.io/badge/platform-macOS%20%7C%20Linux%20%7C%20Windows-blue?style=flat-square"
+  >
+  <a href="LICENSE"
+    ><img
+      alt="License: MIT"
+      src="https://img.shields.io/badge/license-MIT-blue?style=flat-square"
+    ></a
+  >
 </p>
 
-<p align="center">Inspect PyPI packages with token-efficient output — an <a href="https://github.com/kunchenguid/axi">AXI</a> (Agent eXperience Interface).</p>
+<p align="center">
+  Inspect PyPI packages with token-efficient output — an
+  <a href="https://github.com/kunchenguid/axi">AXI</a> (Agent eXperience
+  Interface).
+</p>
 
 ---
 
@@ -169,18 +191,18 @@ You only need one of these — they complement each other when both are installe
 
 ## How it maps to the 10 AXI principles
 
-| # | Principle | In pypi-axi |
-| --- | --- | --- |
-| 1 | Token-efficient output | TOON on stdout via `axi-sdk-js` |
-| 2 | Minimal default schemas | `versions` returns version, uploadDate, yanked |
-| 3 | Content truncation | summary preview with `... (truncated, N chars total)` + `--full` |
-| 4 | Pre-computed aggregates | release counts, dependency counts, "N of M total" |
-| 5 | Definitive empty states | `0 dependencies for <pkg> <version>`, "no download data available yet" |
-| 6 | Structured errors & exit codes | TOON errors; `0`/`1`/`2` exit codes; no prompts |
-| 7 | Ambient context | `setup hooks` + installable skill |
-| 8 | Content first | no-args shows the local project's declared dependencies |
-| 9 | Contextual disclosure | next-step `help` lines on truncated/erroring output |
-| 10 | Consistent help | `pypi-axi <command> --help`; fast `--version` path |
+| #   | Principle                      | In pypi-axi                                                            |
+| --- | ------------------------------ | ---------------------------------------------------------------------- |
+| 1   | Token-efficient output         | TOON on stdout via `axi-sdk-js`                                        |
+| 2   | Minimal default schemas        | `versions` returns version, uploadDate, yanked                         |
+| 3   | Content truncation             | summary preview with `... (truncated, N chars total)` + `--full`       |
+| 4   | Pre-computed aggregates        | release counts, dependency counts, "N of M total"                      |
+| 5   | Definitive empty states        | `0 dependencies for <pkg> <version>`, "no download data available yet" |
+| 6   | Structured errors & exit codes | TOON errors; `0`/`1`/`2` exit codes; no prompts                        |
+| 7   | Ambient context                | `setup hooks` + installable skill                                      |
+| 8   | Content first                  | no-args shows the local project's declared dependencies                |
+| 9   | Contextual disclosure          | next-step `help` lines on truncated/erroring output                    |
+| 10  | Consistent help                | `pypi-axi <command> --help`; fast `--version` path                     |
 
 ## Development
 

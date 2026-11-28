@@ -5,8 +5,8 @@ import { describe, expect, it } from "vitest";
 import { versionsCommand } from "../src/commands/versions.js";
 import { viewCommand } from "../src/commands/view.js";
 
-const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/;
-const VERSION_COUNT_PATTERN = /^5 of \d+ total$/;
+const DATE_PATTERN = /^\d{4}-\d{2}-\d{2}$/u;
+const VERSION_COUNT_PATTERN = /^5 of \d+ total$/u;
 
 async function isOnline(): Promise<boolean> {
   try {

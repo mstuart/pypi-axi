@@ -6,16 +6,12 @@ import {
   parseVersion,
 } from "../args.js";
 import { collapseWhitespace, isoDate, truncateWithCount } from "../format.js";
-import {
-  fetchPackument,
-  fetchVersion,
-  type PypiFile,
-  type PypiInfo,
-} from "../pypi.js";
+import type { PypiFile, PypiInfo } from "../pypi.js";
+import { fetchPackument, fetchVersion } from "../pypi.js";
 
 const SUMMARY_LIMIT = 800;
 const USAGE = "pypi-axi view <pkg> [--version X] [--full]";
-const AUTHOR_EMAIL_PATTERN = /^([^<]+)<[^>]+>$/;
+const AUTHOR_EMAIL_PATTERN = /^(?<name>[^<]+)<[^>]+>$/u;
 
 function authorString(info: PypiInfo): string | undefined {
   if (info.author?.trim()) {
@@ -50,7 +46,14 @@ function latestUploadDate(files: PypiFile[]): string | undefined {
   if (dates.length === 0) {
     return;
   }
-  return isoDate(dates.reduce((a, b) => (a > b ? a : b)));
+  return isoDate(
+    dates.reduce((latest, candidate) => {
+      if (candidate > latest) {
+        return candidate;
+      }
+      return latest;
+    })
+  );
 }
 
 export async function viewCommand(
