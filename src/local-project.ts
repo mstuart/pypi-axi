@@ -3,22 +3,25 @@ import { join } from "node:path";
 import { normalizeName } from "./format.js";
 import { parseRequirement } from "./pep508.js";
 
-const LINE_PATTERN = /\r?\n/;
-const REQUIREMENT_COMMENT_PATTERN = /(^|\s+)#.*$/;
+const LINE_PATTERN = /\r?\n/u;
+const REQUIREMENT_COMMENT_PATTERN = /(?:^|\s+)#.*$/u;
 const STRING_OR_COMMENT_PATTERN =
-  /"""(?:\\[\s\S]|"(?!"")|[^"\\])*"""|'''(?:'(?!'')|[^'])*'''|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|#[^\r\n]*/g;
-const NON_NEWLINE_PATTERN = /[^\r\n]/g;
-const TOML_TABLE_PATTERN = /^[ \t]*\[[^\r\n]*\][ \t]*\r?$/gm;
-const PROJECT_NAME_PATTERN = /^(?:project|"project"|'project')$/;
+  /"""(?:\\[\s\S]|"(?!"")|[^"\\])*"""|'''(?:'(?!'')|[^'])*'''|"(?:\\[\s\S]|[^"\\])*"|'[^']*'|#[^\r\n]*/gu;
+const NON_NEWLINE_PATTERN = /[^\r\n]/gu;
+const TOML_TABLE_PATTERN = /^[ \t]*\[[^\r\n]*\][ \t]*\r?$/gmu;
+const PROJECT_NAME_PATTERN = /^(?:project|"project"|'project')$/u;
 const PROJECT_DEPENDENCIES_PATTERN =
-  /^\s*dependencies\s*=\s*\[((?:"[^"]*"|'[^']*'|[^\]"'])*)\]/m;
+  /^\s*dependencies\s*=\s*\[(?<entries>(?:"[^"]*"|'[^']*'|[^\]"'])*)\]/mu;
 const POETRY_DEPENDENCIES_PATTERN =
-  /\[tool\.poetry\.dependencies\]([\s\S]*?)(?:\n\[|$)/;
-const POETRY_ENTRY_PATTERN = /^([A-Za-z0-9][A-Za-z0-9._-]*)\s*=\s*(.+)$/;
-const QUOTED_STRING_PATTERN = /"([^"]*)"|'([^']*)'/g;
+  /\[tool\.poetry\.dependencies\](?<entries>[\s\S]*?)(?:\n\[|$)/u;
+const POETRY_ENTRY_PATTERN =
+  /^(?<name>[A-Za-z0-9][A-Za-z0-9._-]*)\s*=\s*(?<value>.+)$/u;
+const QUOTED_STRING_PATTERN =
+  /"(?<doubleQuoted>[^"]*)"|'(?<singleQuoted>[^']*)'/gu;
 const SETUP_REQUIREMENTS_PATTERN =
-  /install_requires\s*=\s*\[((?:"[^"]*"|'[^']*'|[^\]"'])*)\]/;
-const STRING_VALUE_PATTERN = /^"([^"]*)"|^'([^']*)'/;
+  /install_requires\s*=\s*\[(?<entries>(?:"[^"]*"|'[^']*'|[^\]"'])*)\]/u;
+const STRING_VALUE_PATTERN =
+  /^"(?<doubleQuoted>[^"]*)"|^'(?<singleQuoted>[^']*)'/u;
 
 export interface DeclaredDependency {
   name: string;
@@ -108,14 +111,20 @@ function parsePyprojectToml(text: string): DeclaredDependency[] {
 
 function withoutComments(text: string): string {
   return text.replace(STRING_OR_COMMENT_PATTERN, (token) =>
-    token.startsWith("#") ? token.replace(NON_NEWLINE_PATTERN, " ") : token
+    token.startsWith("#")
+      ? token.replace(NON_NEWLINE_PATTERN, (character) =>
+          " ".repeat(character.length)
+        )
+      : token
   );
 }
 
 function projectTableContents(text: string): string {
   // Mask string contents while retaining offsets and newlines for table discovery.
   const masked = text.replace(STRING_OR_COMMENT_PATTERN, (token) =>
-    token.replace(NON_NEWLINE_PATTERN, " ")
+    token.replace(NON_NEWLINE_PATTERN, (character) =>
+      " ".repeat(character.length)
+    )
   );
   const tables = [...masked.matchAll(TOML_TABLE_PATTERN)];
   for (const [index, table] of tables.entries()) {
@@ -162,8 +171,8 @@ function extractPoetryDependencies(text: string): DeclaredDependency[] {
     }
 
     const stringMatch = rawValue.trim().match(STRING_VALUE_PATTERN);
-    const spec = stringMatch ? (stringMatch[1] ?? stringMatch[2]) : undefined;
-    deps.push(spec ? { name, spec } : { name });
+    const spec = stringMatch?.[1] ?? stringMatch?.[2] ?? "";
+    deps.push(spec.length > 0 ? { name, spec } : { name });
   }
   return deps;
 }

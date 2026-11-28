@@ -1,6 +1,6 @@
-const PARENTHESIZED_SPECIFIER_PATTERN = /^\((.*)\)$/;
+const PARENTHESIZED_SPECIFIER_PATTERN = /^\((?<specifier>.*)\)$/u;
 const REQUIREMENT_PATTERN =
-  /^([A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(.*)$/;
+  /^(?<name>[A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(?<specifier>.*)$/u;
 
 export interface ParsedRequirement {
   marker?: string;

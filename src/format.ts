@@ -1,6 +1,6 @@
 /** Collapse all runs of whitespace (including newlines) into single spaces. */
 export function collapseWhitespace(text: string): string {
-  return text.replace(/\s+/g, " ").trim();
+  return text.replace(/\s+/gu, " ").trim();
 }
 
 /** Collapse then hard-truncate a single-line value, appending an ellipsis. */
@@ -55,5 +55,5 @@ export function normalizeName(name: string): string {
   return name
     .trim()
     .toLowerCase()
-    .replace(/[-_.]+/g, "-");
+    .replace(/[-_.]+/gu, "-");
 }

@@ -6,7 +6,8 @@ import {
   parseLimit,
 } from "../args.js";
 import { isoDate } from "../format.js";
-import { fetchPackument, type PypiFile } from "../pypi.js";
+import type { PypiFile } from "../pypi.js";
+import { fetchPackument } from "../pypi.js";
 
 const DEFAULT_LIMIT = 20;
 const MAX_LIMIT = 100;
@@ -16,7 +17,14 @@ function latestUpload(files: PypiFile[]): string | undefined {
   const dates = files
     .map((f) => f.upload_time_iso_8601)
     .filter((d): d is string => Boolean(d));
-  return dates.length > 0 ? dates.reduce((a, b) => (a > b ? a : b)) : undefined;
+  return dates.length > 0
+    ? dates.reduce((latest, candidate) => {
+        if (candidate > latest) {
+          return candidate;
+        }
+        return latest;
+      })
+    : undefined;
 }
 
 export async function versionsCommand(
