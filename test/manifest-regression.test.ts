@@ -59,6 +59,18 @@ it("preserves requirement URL fragments while removing actual comments", () => {
   ]);
 });
 
+it("joins requirements.txt continuations and strips inline pip options", () => {
+  expect(
+    readManifest(
+      "requirements.txt",
+      "requests==2.31.0 \\\n    --hash=sha256:abcdef \\\n    --hash=sha256:123456\nflask>=2.0"
+    )
+  ).toEqual([
+    { name: "requests", spec: "==2.31.0" },
+    { name: "flask", spec: ">=2.0" },
+  ]);
+});
+
 it("accepts equivalent project table spellings", () => {
   for (const header of ["[ project ]", '["project"]', "['project']"]) {
     expect(

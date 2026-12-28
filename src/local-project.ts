@@ -81,12 +81,28 @@ function toDeclared(entry: string): DeclaredDependency {
 
 function parseRequirementsTxt(text: string): DeclaredDependency[] {
   const deps: DeclaredDependency[] = [];
-  for (const rawLine of text.split(LINE_PATTERN)) {
+  let pending = "";
+  const finishLine = (rawLine: string) => {
     const line = rawLine.replace(REQUIREMENT_COMMENT_PATTERN, "").trim();
-    if (!line || line.startsWith("-")) {
-      continue; // skip -r/-e/--flag lines
+    if (line.endsWith("\\")) {
+      pending += `${line.slice(0, -1).trimEnd()} `;
+      return;
     }
-    deps.push(toDeclared(line));
+    const requirement = `${pending}${line}`.replace(/\s+--\S+/gu, "").trim();
+    pending = "";
+    if (!requirement || requirement.startsWith("-")) {
+      return; // skip -r/-e/--flag lines
+    }
+    deps.push(toDeclared(requirement));
+  };
+  for (const rawLine of text.split(LINE_PATTERN)) {
+    finishLine(rawLine);
+  }
+  if (pending) {
+    const requirement = pending.replace(/\s+--\S+/gu, "").trim();
+    if (requirement && !requirement.startsWith("-")) {
+      deps.push(toDeclared(requirement));
+    }
   }
   return dedupe(deps);
 }
