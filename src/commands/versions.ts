@@ -65,11 +65,13 @@ export async function versionsCommand(
     count: `${versions.length} of ${entries.length} total`,
     versions,
   };
-  if (versions.length < entries.length) {
+  if (versions.length < entries.length && limit < MAX_LIMIT) {
     out.help = [
       `Run \`pypi-axi versions ${pkg} --limit ${Math.min(limit * 2, MAX_LIMIT)}\` to see more`,
       `Run \`pypi-axi view ${pkg}\` for package details`,
     ];
+  } else if (versions.length < entries.length) {
+    out.help = [`Run \`pypi-axi view ${pkg}\` for package details`];
   }
   return out;
 }

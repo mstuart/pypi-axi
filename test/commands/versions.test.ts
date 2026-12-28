@@ -87,4 +87,33 @@ describe("versionsCommand", () => {
       "Run `pypi-axi view demo` for package details",
     ]);
   });
+
+  it("does not suggest the same limit when already at the maximum", async () => {
+    const releases = Object.fromEntries(
+      Array.from({ length: 101 }, (_, index) => [
+        `1.0.${index}`,
+        [
+          {
+            filename: `demo-1.0.${index}.tar.gz`,
+            upload_time_iso_8601: new Date(
+              Date.UTC(2024, 0, index + 1)
+            ).toISOString(),
+            yanked: false,
+          },
+        ],
+      ])
+    );
+    mockFetch({
+      "pypi.org/pypi/demo/json": {
+        json: {
+          info: { name: "demo", version: "1.0.100" },
+          releases,
+          urls: [],
+        },
+      },
+    });
+    const out = await versionsCommand(["demo", "--limit", "100"]);
+    expect(out.count).toBe("100 of 101 total");
+    expect(out.help).toEqual(["Run `pypi-axi view demo` for package details"]);
+  });
 });
