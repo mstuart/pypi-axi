@@ -47,6 +47,21 @@ describe("parseRequirement", () => {
     });
   });
 
+  it("keeps URL semicolons inside direct references", () => {
+    const specifier = "@ https://example.invalid/archive;variant=cpu.whl";
+    expect(parseRequirement(`demo[fast] ${specifier}`)).toEqual({
+      name: "demo",
+      specifier,
+    });
+    expect(
+      parseRequirement(`demo ${specifier} ; python_version >= "3.11"`)
+    ).toEqual({
+      marker: 'python_version >= "3.11"',
+      name: "demo",
+      specifier,
+    });
+  });
+
   it("omits marker and specifier keys when absent", () => {
     const result = parseRequirement("numpy");
     expect(result.specifier).toBeUndefined();
