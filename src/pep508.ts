@@ -1,3 +1,4 @@
+const DIRECT_REFERENCE_MARKER_PATTERN = /(?<=[ \t]);/u;
 const PARENTHESIZED_SPECIFIER_PATTERN = /^\((?<specifier>.*)\)$/u;
 const REQUIREMENT_PATTERN =
   /^(?<name>[A-Za-z0-9][A-Za-z0-9._-]*)\s*(?:\[[^\]]*\])?\s*(?<specifier>.*)$/u;
@@ -19,18 +20,24 @@ export interface ParsedRequirement {
  */
 export function parseRequirement(raw: string): ParsedRequirement {
   const entry = raw.trim();
-  const [reqPart, markerPart] = splitOnce(entry, ";");
+  const match = entry.match(REQUIREMENT_PATTERN);
+  const rawSpecifier = match?.groups?.specifier ?? entry;
+  // Whitespace terminates a direct-reference URL. Its own semicolons are data.
+  const markerStart = rawSpecifier.startsWith("@")
+    ? rawSpecifier.search(DIRECT_REFERENCE_MARKER_PATTERN)
+    : rawSpecifier.indexOf(";");
+  const requirement =
+    markerStart === -1 ? rawSpecifier : rawSpecifier.slice(0, markerStart);
+  const name = match?.groups?.name ?? requirement.trim();
 
-  const match = reqPart.trim().match(REQUIREMENT_PATTERN);
-  const name = (match?.[1] ?? reqPart.trim()).trim();
-
-  let specifier = (match?.[2] ?? "").trim();
+  let specifier = match ? requirement.trim() : "";
   const parenMatch = specifier.match(PARENTHESIZED_SPECIFIER_PATTERN);
   if (parenMatch) {
     specifier = parenMatch[1].trim();
   }
 
-  const marker = markerPart?.trim();
+  const marker =
+    markerStart === -1 ? undefined : rawSpecifier.slice(markerStart + 1).trim();
 
   const result: ParsedRequirement = { name };
   if (specifier) {
@@ -40,15 +47,4 @@ export function parseRequirement(raw: string): ParsedRequirement {
     result.marker = marker;
   }
   return result;
-}
-
-function splitOnce(
-  text: string,
-  separator: string
-): [string, string | undefined] {
-  const index = text.indexOf(separator);
-  if (index === -1) {
-    return [text, undefined];
-  }
-  return [text.slice(0, index), text.slice(index + 1)];
 }
