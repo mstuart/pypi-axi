@@ -18,6 +18,14 @@ describe("truncateLine", () => {
     expect(truncateLine("hello world", 5)).toBe("hello …");
     expect(truncateLine("short", 100)).toBe("short");
   });
+
+  it("keeps Unicode pairs intact at the truncation boundary", () => {
+    expect(truncateLine("a😀b", 2)).toBe("a …");
+    expect(truncateLine("a😀b", 3)).toBe("a😀 …");
+    expect(truncateWithCount("a😀b", 2).text).toBe(
+      "a... (truncated, 4 chars total)"
+    );
+  });
 });
 
 describe("truncateWithCount", () => {

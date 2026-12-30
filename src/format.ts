@@ -3,13 +3,20 @@ export function collapseWhitespace(text: string): string {
   return text.replace(/\s+/gu, " ").trim();
 }
 
+function truncatePrefix(text: string, max: number): string {
+  const trailingCodePoint = text.codePointAt(max - 1) ?? 0;
+  // A supplementary code point spans two UTF-16 units. Include it only when both fit.
+  const end = trailingCodePoint > 0xff_ff ? max - 1 : max;
+  return text.slice(0, end).trimEnd();
+}
+
 /** Collapse then hard-truncate a single-line value, appending an ellipsis. */
 export function truncateLine(text: string, max: number): string {
   const line = collapseWhitespace(text);
   if (line.length <= max) {
     return line;
   }
-  return `${line.slice(0, max).trimEnd()} …`;
+  return `${truncatePrefix(line, max)} …`;
 }
 
 export interface TruncateResult {
@@ -27,7 +34,7 @@ export function truncateWithCount(text: string, max: number): TruncateResult {
   if (collapsed.length <= max) {
     return { text: collapsed, truncated: false };
   }
-  const preview = collapsed.slice(0, max).trimEnd();
+  const preview = truncatePrefix(collapsed, max);
   return {
     text: `${preview}... (truncated, ${collapsed.length} chars total)`,
     truncated: true,
