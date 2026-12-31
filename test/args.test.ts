@@ -74,6 +74,13 @@ describe("parseLimit", () => {
     expect(parseLimit("nope", 20, 100)).toBe(20);
   });
 
+  it.each(["2.5", "15items", "1e2", "0x10"])(
+    "falls back for a malformed integer (%s)",
+    (value) => {
+      expect(parseLimit(value, 20, 100)).toBe(20);
+    }
+  );
+
   it("clamps to the max", () => {
     expect(parseLimit("500", 20, 100)).toBe(100);
   });
@@ -85,5 +92,6 @@ describe("parseLimit", () => {
 
   it("parses a valid value within range", () => {
     expect(parseLimit("42", 20, 100)).toBe(42);
+    expect(parseLimit("  +0042 ", 20, 100)).toBe(42);
   });
 });

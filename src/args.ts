@@ -67,13 +67,18 @@ export function assertKnownFlags(
   }
 }
 
+const DECIMAL_INTEGER_PATTERN = /^\+?\d+$/u;
+
 /** Parse a `--limit` flag into a clamped positive integer. */
 export function parseLimit(
   value: string | boolean | undefined,
   fallback: number,
   max: number
 ): number {
-  if (typeof value !== "string") {
+  if (
+    typeof value !== "string" ||
+    !DECIMAL_INTEGER_PATTERN.test(value.trim())
+  ) {
     return fallback;
   }
   const parsed = Number.parseInt(value, 10);
